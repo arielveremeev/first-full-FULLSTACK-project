@@ -1,0 +1,23 @@
+<tr class="user-row">
+  <td class="td-first-name">{{ user.firstName }}</td>
+  <td class="td-last-name">{{ user.lastName }}</td>
+  <td class="td-email">{{ user.email }}</td>
+  <td class="td-phone">{{ user.phone }}</td>
+  <td class="td-date">{{ formatDate(user.createdAt) }}</td>
+  <td class="td-actions">
+    <button
+      class="action-button edit-button"
+      (click)="onEdit()"
+      title="Edit user"
+    >
+      Edit
+    </button>
+    <button
+      class="action-button delete-button"
+      (click)="onDelete()"
+      title="Delete user"
+    >
+      Delete
+    </button>
+  </td>
+</tr>

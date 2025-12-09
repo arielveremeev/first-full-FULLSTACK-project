@@ -1,0 +1,97 @@
+<div class="form-container">
+  <div class="form-box">
+    <div class="form-header">
+      <button class="back-button" (click)="cancel()">← Back</button>
+      <h1>{{ pageTitle }}</h1>
+    </div>
+
+    <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstName" class="form-label">First Name</label>
+          <input
+            id="firstName"
+            type="text"
+            formControlName="firstName"
+            class="form-input"
+            placeholder="e.g., John"
+            [class.input-error]="firstName?.invalid && firstName?.touched"
+          />
+          <span *ngIf="firstName?.invalid && firstName?.touched" class="error-text">
+            <span *ngIf="firstName?.errors?.['required']">First name is required</span>
+            <span *ngIf="firstName?.errors?.['minlength']">Minimum 2 characters</span>
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="lastName" class="form-label">Last Name</label>
+          <input
+            id="lastName"
+            type="text"
+            formControlName="lastName"
+            class="form-input"
+            placeholder="e.g., Doe"
+            [class.input-error]="lastName?.invalid && lastName?.touched"
+          />
+          <span *ngIf="lastName?.invalid && lastName?.touched" class="error-text">
+            <span *ngIf="lastName?.errors?.['required']">Last name is required</span>
+            <span *ngIf="lastName?.errors?.['minlength']">Minimum 2 characters</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="form-input"
+          placeholder="e.g., john@example.com"
+          [class.input-error]="email?.invalid && email?.touched"
+        />
+        <span *ngIf="email?.invalid && email?.touched" class="error-text">
+          <span *ngIf="email?.errors?.['required']">Email is required</span>
+          <span *ngIf="email?.errors?.['email']">Please enter a valid email</span>
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="phone" class="form-label">Phone Number</label>
+        <input
+          id="phone"
+          type="text"
+          formControlName="phone"
+          class="form-input"
+          placeholder="e.g., 0523908480"
+          [class.input-error]="phone?.invalid && phone?.touched"
+        />
+        <span *ngIf="phone?.invalid && phone?.touched" class="error-text">
+          <span *ngIf="phone?.errors?.['required']">Phone is required</span>
+          <span *ngIf="phone?.errors?.['pattern']">Format: 0XXXXXXXXX (10 digits)</span>
+        </span>
+        <p class="hint-text">Format: 0XXXXXXXXX (e.g., 0523908480)</p>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="!isFormValid"
+          [class.loading]="isSubmitting"
+        >
+          <span *ngIf="!isSubmitting">{{ submitButtonText }}</span>
+          <span *ngIf="isSubmitting">Saving...</span>
+        </button>
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="cancel()"
+          [disabled]="isSubmitting"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
