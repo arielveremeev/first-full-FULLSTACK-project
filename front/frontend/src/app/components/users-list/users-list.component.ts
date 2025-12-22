@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { User } from '../../models/user.model';
-import { StorageService } from '../../services/storage.service';
+import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 import { UserRowComponent } from '../user-row/user-row.component';
@@ -22,7 +22,7 @@ export class UsersListComponent implements OnInit {
   searchTerm = '';
 
   constructor(
-    private storageService: StorageService,
+    private userService: UserService,
     private authService: AuthService,
     private notificationService: NotificationService,
     private router: Router
@@ -35,10 +35,16 @@ export class UsersListComponent implements OnInit {
 
   private loadUsers(): void {
     this.isLoading = true;
-    setTimeout(() => {
-      this.users = this.storageService.getUsers();
-      this.isLoading = false;
-    }, 300);
+    this.userService.getAllUsers().subscribe({
+      next: (response) => {
+        this.users = response.data || [];
+        this.isLoading = false;
+      },
+      error: (error) => {
+        this.notificationService.error('Failed to load users');
+        this.isLoading = false;
+      }
+    });
   }
 
   get filteredUsers(): User[] {
@@ -66,15 +72,16 @@ export class UsersListComponent implements OnInit {
   deleteUser(userId: string): void {
     if (confirm('Are you sure you want to delete this user?')) {
       this.isLoading = true;
-      setTimeout(() => {
-        const success = this.storageService.deleteUser(userId);
-        if (success) {
-          this.loadUsers();
+      this.userService.deleteUser(userId).subscribe({
+        next: (response) => {
           this.notificationService.success('User deleted successfully');
-        } else {
+          this.loadUsers();
+        },
+        error: (error) => {
           this.notificationService.error('Failed to delete user');
+          this.isLoading = false;
         }
-      }, 300);
+      });
     }
   }
 

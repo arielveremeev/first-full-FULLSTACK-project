@@ -1,19 +1,25 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { StorageService } from './storage.service';
-import { LoginCredentials, AuthSession } from '../models/user.model';
+import { LoginCredentials } from '../models/user.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  private apiUrl = 'http://localhost:3000/api/auth';
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
 
   private currentUserSubject = new BehaviorSubject<string | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private storageService: StorageService) {
+  constructor(
+    private storageService: StorageService,
+    private http: HttpClient
+  ) {
     this.initializeAuthState();
   }
 
@@ -25,21 +31,27 @@ export class AuthService {
     }
   }
 
-  login(credentials: LoginCredentials): boolean {
-    if (this.validateCredentials(credentials)) {
-      this.storageService.setAuthSession(credentials.username);
-      this.isLoggedInSubject.next(true);
-      this.currentUserSubject.next(credentials.username);
-      return true;
-    }
-    return false;
+  login(credentials: LoginCredentials): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
+      tap(response => {
+        if (response.success) {
+          this.storageService.setAuthSession(response.data.username);
+          this.isLoggedInSubject.next(true);
+          this.currentUserSubject.next(response.data.username);
+        }
+      })
+    );
   }
 
-  private validateCredentials(credentials: LoginCredentials): boolean {
-    return (
-      credentials.username.trim().length > 0 &&
-      credentials.password === 'password' &&
-      credentials.username.length > 2
+  signup(credentials: LoginCredentials): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/signup`, credentials).pipe(
+      tap(response => {
+        if (response.success) {
+          this.storageService.setAuthSession(response.data.username);
+          this.isLoggedInSubject.next(true);
+          this.currentUserSubject.next(response.data.username);
+        }
+      })
     );
   }
 

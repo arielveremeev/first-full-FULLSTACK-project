@@ -16,6 +16,7 @@ export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
   isSubmitting = false;
   showPassword = false;
+  isSignupMode = false;
 
   constructor(
     private fb: FormBuilder,
@@ -47,6 +48,11 @@ export class LoginComponent implements OnInit {
     return this.loginForm.get('password');
   }
 
+  toggleMode(): void {
+    this.isSignupMode = !this.isSignupMode;
+    this.loginForm.reset();
+  }
+
   onSubmit(): void {
     if (this.loginForm.invalid) {
       this.notificationService.error('Please fill in all fields correctly');
@@ -56,16 +62,31 @@ export class LoginComponent implements OnInit {
     this.isSubmitting = true;
     const credentials = this.loginForm.value;
 
-    setTimeout(() => {
-      if (this.authService.login(credentials)) {
-        this.notificationService.success(`Welcome ${credentials.username}!`);
-        this.router.navigate(['/users']);
-      } else {
-        this.notificationService.error('Invalid username or password. Use password: "password"');
-        this.loginForm.reset();
-      }
-      this.isSubmitting = false;
-    }, 500);
+    if (this.isSignupMode) {
+      this.authService.signup(credentials).subscribe({
+        next: (response) => {
+          this.notificationService.success(`Welcome ${credentials.username}!`);
+          this.router.navigate(['/users']);
+          this.isSubmitting = false;
+        },
+        error: (error) => {
+          this.notificationService.error(error.error?.message || 'Signup failed');
+          this.isSubmitting = false;
+        }
+      });
+    } else {
+      this.authService.login(credentials).subscribe({
+        next: (response) => {
+          this.notificationService.success(`Welcome back ${credentials.username}!`);
+          this.router.navigate(['/users']);
+          this.isSubmitting = false;
+        },
+        error: (error) => {
+          this.notificationService.error(error.error?.message || 'Invalid credentials');
+          this.isSubmitting = false;
+        }
+      });
+    }
   }
 
   togglePasswordVisibility(): void {

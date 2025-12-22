@@ -13,6 +13,7 @@
             id="firstName"
             type="text"
             formControlName="firstName"
+            appUppercase
             class="form-input"
             placeholder="e.g., John"
             [class.input-error]="firstName?.invalid && firstName?.touched"
@@ -29,6 +30,7 @@
             id="lastName"
             type="text"
             formControlName="lastName"
+            appUppercase
             class="form-input"
             placeholder="e.g., Doe"
             [class.input-error]="lastName?.invalid && lastName?.touched"

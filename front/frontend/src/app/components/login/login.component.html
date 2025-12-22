@@ -2,7 +2,7 @@
   <div class="login-box">
     <div class="login-header">
       <h1>first project</h1>
-      <p class="subtitle">Sign in to your account</p>
+      <p class="subtitle">{{ isSignupMode ? 'Create new account' : 'Sign in to your account' }}</p>
     </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
@@ -50,10 +50,10 @@
         </span>
       </div>
 
-      <div class="demo-credentials">
-        <p>Demo credentials:</p>
+      <div class="demo-credentials" *ngIf="!isSignupMode">
+        <p>Admin credentials:</p>
         <ul>
-          <li>Username: <code>admin</code>, <code>demo</code>, or any 3+ char username</li>
+          <li>Username: <code>ariel</code></li>
           <li>Password: <code>password</code></li>
         </ul>
       </div>
@@ -64,8 +64,16 @@
         [disabled]="!isFormValid"
         [class.loading]="isSubmitting"
       >
-        <span *ngIf="!isSubmitting">Sign In</span>
-        <span *ngIf="isSubmitting">Signing in...</span>
+        <span *ngIf="!isSubmitting">{{ isSignupMode ? 'Sign Up' : 'Sign In' }}</span>
+        <span *ngIf="isSubmitting">{{ isSignupMode ? 'Creating account...' : 'Signing in...' }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="toggle-mode-button"
+        (click)="toggleMode()"
+      >
+        {{ isSignupMode ? 'Already have an account? Sign In' : 'Need an account? Sign Up' }}
       </button>
     </form>
   </div>

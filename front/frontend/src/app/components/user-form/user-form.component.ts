@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { User } from '../../models/user.model';
-import { StorageService } from '../../services/storage.service';
+import { UserService } from '../../services/user.service';
 import { NotificationService } from '../../services/notification.service';
+import { UppercaseDirective } from '../../directives/uppercase.directive';
 
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, UppercaseDirective],
   templateUrl: './user-form.component.html',
   styleUrl: './user-form.component.css'
 })
@@ -23,7 +24,7 @@ export class UserFormComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private storageService: StorageService,
+    private userService: UserService,
     private notificationService: NotificationService,
     private route: ActivatedRoute,
     private router: Router
@@ -55,19 +56,23 @@ export class UserFormComponent implements OnInit {
 
   private loadUserData(): void {
     if (this.userId) {
-      const user = this.storageService.getUserById(this.userId);
-      if (user) {
-        this.existingUser = user;
-        this.userForm.patchValue({
-          firstName: user.firstName,
-          lastName: user.lastName,
-          email: user.email,
-          phone: user.phone
-        });
-      } else {
-        this.notificationService.error('User not found');
-        this.router.navigate(['/users']);
-      }
+      this.userService.getUserById(this.userId).subscribe({
+        next: (response) => {
+          if (response.data) {
+            this.existingUser = response.data;
+            this.userForm.patchValue({
+              firstName: response.data.firstName,
+              lastName: response.data.lastName,
+              email: response.data.email,
+              phone: response.data.phone
+            });
+          }
+        },
+        error: (error) => {
+          this.notificationService.error('User not found');
+          this.router.navigate(['/users']);
+        }
+      });
     }
   }
 
@@ -96,21 +101,29 @@ export class UserFormComponent implements OnInit {
     this.isSubmitting = true;
     const formData = this.userForm.value;
 
-    setTimeout(() => {
-      try {
-        if (this.isEditMode && this.userId) {
-          this.storageService.updateUser(this.userId, formData);
+    if (this.isEditMode && this.userId) {
+      this.userService.updateUser(this.userId, formData).subscribe({
+        next: (response) => {
           this.notificationService.success('User updated successfully');
-        } else {
-          this.storageService.addUser(formData);
-          this.notificationService.success('User created successfully');
+          this.router.navigate(['/users']);
+        },
+        error: (error) => {
+          this.notificationService.error('Failed to update user');
+          this.isSubmitting = false;
         }
-        this.router.navigate(['/users']);
-      } catch (error) {
-        this.notificationService.error('Failed to save user');
-      }
-      this.isSubmitting = false;
-    }, 500);
+      });
+    } else {
+      this.userService.createUser(formData).subscribe({
+        next: (response) => {
+          this.notificationService.success('User created successfully');
+          this.router.navigate(['/users']);
+        },
+        error: (error) => {
+          this.notificationService.error('Failed to create user');
+          this.isSubmitting = false;
+        }
+      });
+    }
   }
 
   cancel(): void {
